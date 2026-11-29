@@ -3,46 +3,106 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101522">
-  <meta name="description" content="آلة حاسبة بسيطة وسريعة تعمل على الهاتف والكمبيوتر">
+  <meta name="theme-color" content="#111722">
+  <meta name="description" content="آلة حاسبة علمية حديثة مع سجل للعمليات ووضعين فاتح وداكن">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <title>حاسبتي</title>
+  <title>حاسبتي العلمية</title>
   <style>
-    :root{color-scheme:dark;--bg:#101522;--panel:#1a2131;--key:#252e40;--text:#f5f7fb;--muted:#9ca8bc;--accent:#74e0c2;--op:#343f55}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% 0%,#263249 0%,var(--bg) 55%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-    .calculator{width:min(100%,420px);padding:clamp(16px,4vw,24px);background:rgba(26,33,49,.94);border:1px solid #ffffff12;border-radius:clamp(20px,6vw,28px);box-shadow:0 24px 70px #0008}
-    header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:clamp(8px,2vh,20px)}h1{font-size:18px;margin:0;font-weight:650}.install{border:1px solid #ffffff20;background:#ffffff0c;color:var(--accent);border-radius:12px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}.install[hidden]{display:none}
-    .screen{min-height:clamp(94px,19vh,132px);padding:12px 8px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;overflow:hidden}.previous{min-height:25px;color:var(--muted);font-size:16px;direction:ltr;max-width:100%;overflow:hidden;text-overflow:ellipsis}.display{width:100%;font-size:clamp(38px,12vw,58px);font-weight:550;line-height:1.2;direction:ltr;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-1px}
-    .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(48px,min(10.5vh,17vw),72px);gap:clamp(7px,2.2vw,11px)}.key{min-width:0;border:0;border-radius:clamp(14px,4vw,20px);background:var(--key);color:var(--text);font:500 clamp(19px,5.5vw,23px) system-ui;cursor:pointer;transition:filter .12s,transform .08s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.key:active{transform:scale(.96);filter:brightness(1.25)}.key.function{color:#b7c2d5;background:#222b3c}.key.operator{background:var(--op);color:var(--accent);font-size:24px}.key.equals{background:var(--accent);color:#10221e;font-size:25px;font-weight:700}.key.zero{grid-column:span 2;text-align:right;padding-right:clamp(18px,7vw,30px)}.hint{text-align:center;color:#8390a6;font-size:12px;margin:clamp(10px,2.4vh,18px) 0 0}
-    @media(max-height:620px){body{padding-top:8px;padding-bottom:8px}.calculator{padding:12px 18px}.screen{min-height:74px;padding:7px}.keys{grid-auto-rows:clamp(40px,12vh,54px);gap:6px}.hint{margin-top:8px}}
-    @media(min-width:700px){.calculator{width:min(100%,440px)}.keys{grid-auto-rows:68px}}
+    :root{color-scheme:dark;--bg:#111722;--panel:#1b2431;--screen:#151d28;--key:#273342;--key2:#303e4e;--text:#f5f7fb;--muted:#9aa9bb;--accent:#87e0bd;--accent-ink:#10231c;--line:#ffffff14;--shadow:#0006}
+    :root[data-theme="light"]{color-scheme:light;--bg:#edf1f4;--panel:#fff;--screen:#f3f6f8;--key:#e4eaf0;--key2:#d9e2e9;--text:#17212c;--muted:#68798a;--accent:#177b5e;--accent-ink:#fff;--line:#1b344014;--shadow:#33445520}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent) 10%,var(--bg)) 0%,var(--bg) 58%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));transition:background .2s,color .2s}
+    button{font:inherit;color:inherit}.calculator{width:min(100%,460px);padding:clamp(14px,4vw,22px);background:var(--panel);border:1px solid var(--line);border-radius:26px;box-shadow:0 24px 70px var(--shadow);overflow:hidden}
+    header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.brand{display:flex;align-items:center;gap:10px}.brand-mark{width:34px;height:34px;border-radius:11px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:18px}h1{font-size:17px;margin:0;font-weight:700}.tools{display:flex;gap:7px}.icon-button,.small-button{border:1px solid var(--line);background:var(--screen);border-radius:12px;min-height:38px;padding:0 11px;cursor:pointer}.icon-button{width:40px;font-size:18px;padding:0}.icon-button:hover,.small-button:hover,.key:hover{filter:brightness(1.08)}
+    .modebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}.mode-tabs{display:flex;gap:5px;padding:4px;background:var(--screen);border-radius:13px}.mode-tab{border:0;background:transparent;color:var(--muted);border-radius:10px;padding:7px 12px;font-size:13px;cursor:pointer}.mode-tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}.angle{border:1px solid var(--line);background:var(--screen);border-radius:10px;padding:6px 10px;color:var(--muted);font-size:12px;cursor:pointer}.angle[hidden]{display:none}
+    .display-panel{background:var(--screen);border:1px solid var(--line);border-radius:18px;padding:14px 15px 12px;min-height:116px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;margin-bottom:12px}.expression{min-height:25px;max-width:100%;color:var(--muted);font-size:clamp(14px,4vw,18px);direction:ltr;text-align:left;overflow:auto hidden;white-space:nowrap;scrollbar-width:none}.result{width:100%;min-height:45px;font-size:clamp(34px,10vw,48px);font-weight:570;line-height:1.16;direction:ltr;text-align:left;overflow:auto hidden;white-space:nowrap;scrollbar-width:none}.status{height:17px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between}
+    .keypad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(46px,min(9vh,15vw),64px);gap:clamp(6px,1.8vw,9px)}.key{min-width:0;border:0;border-radius:15px;background:var(--key);font-size:clamp(17px,5vw,21px);font-weight:550;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s,filter .12s}.key:active{transform:scale(.96);filter:brightness(1.2)}.key.science{background:var(--key2);font-size:clamp(13px,3.8vw,16px)}.key.operator{color:var(--accent);font-size:22px}.key.function{color:var(--muted);font-size:clamp(13px,3.7vw,16px)}.key.equals{background:var(--accent);color:var(--accent-ink);font-size:23px;font-weight:800}.key.wide{grid-column:span 2}
+    .history{margin-top:12px;border:1px solid var(--line);border-radius:16px;background:var(--screen);max-height:270px;overflow:auto}.history[hidden]{display:none}.history-head{position:sticky;top:0;background:var(--screen);display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line);z-index:1}.history-title{font-size:14px;font-weight:700}.history-actions{display:flex;gap:6px}.history-action{border:0;background:transparent;color:var(--muted);font-size:12px;padding:5px;cursor:pointer}.history-list{list-style:none;padding:0;margin:0}.history-item{padding:10px 13px;border-bottom:1px solid var(--line);cursor:pointer}.history-item:last-child{border-bottom:0}.history-item:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}.history-expression{direction:ltr;text-align:left;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history-result{direction:ltr;text-align:left;font-size:18px;margin-top:3px}.history-empty{text-align:center;padding:23px;color:var(--muted);font-size:13px}.footnote{text-align:center;color:var(--muted);font-size:11px;margin:12px 0 0}
+    @media(min-width:700px){.calculator{width:460px}.keypad{grid-auto-rows:61px}}
+    @media(max-height:680px){body{padding-block:6px}.calculator{padding:12px 16px}.display-panel{min-height:88px;padding:9px 13px}.keypad{grid-auto-rows:clamp(39px,10vh,51px);gap:6px}.modebar{margin-bottom:8px}.footnote{margin-top:7px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
 <body>
-  <main class="calculator" aria-label="آلة حاسبة">
-    <header><h1>حاسبتي</h1><button class="install" id="install" hidden>تثبيت التطبيق</button></header>
-    <section class="screen" aria-live="polite"><div class="previous" id="previous"></div><div class="display" id="display">0</div></section>
-    <section class="keys" aria-label="أزرار الآلة الحاسبة">
-      <button class="key function" data-action="clear">AC</button><button class="key function" data-action="sign">+/−</button><button class="key function" data-action="percent">%</button><button class="key operator" data-op="÷">÷</button>
-      <button class="key" data-digit="7">7</button><button class="key" data-digit="8">8</button><button class="key" data-digit="9">9</button><button class="key operator" data-op="×">×</button>
-      <button class="key" data-digit="4">4</button><button class="key" data-digit="5">5</button><button class="key" data-digit="6">6</button><button class="key operator" data-op="−">−</button>
-      <button class="key" data-digit="1">1</button><button class="key" data-digit="2">2</button><button class="key" data-digit="3">3</button><button class="key operator" data-op="+">+</button>
-      <button class="key zero" data-digit="0">0</button><button class="key" data-action="decimal">.</button><button class="key equals" data-action="equals">=</button>
+  <main class="calculator" aria-label="حاسبتي العلمية">
+    <header>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">∑</span><h1>حاسبتي العلمية</h1></div>
+      <div class="tools">
+        <button class="icon-button" id="historyToggle" aria-label="سجل العمليات" title="سجل العمليات">↺</button>
+        <button class="icon-button" id="themeToggle" aria-label="تبديل المظهر" title="تبديل الوضع الفاتح والداكن">☼</button>
+        <button class="icon-button" id="install" aria-label="تثبيت التطبيق" title="تثبيت التطبيق" hidden>⇩</button>
+      </div>
+    </header>
+    <div class="modebar">
+      <div class="mode-tabs" role="tablist" aria-label="وضع الآلة الحاسبة">
+        <button class="mode-tab" id="basicTab" role="tab" aria-selected="true">عادية</button>
+        <button class="mode-tab" id="scientificTab" role="tab" aria-selected="false">علمية</button>
+      </div>
+      <button class="angle" id="angleToggle" hidden title="تغيير وحدة الزوايا">DEG</button>
+    </div>
+    <section class="display-panel" aria-live="polite">
+      <div class="expression" id="expression"></div>
+      <div class="result" id="result">0</div>
+      <div class="status"><span id="message"></span><span id="memory"></span></div>
     </section>
-    <p class="hint">تقدر تستخدم لوحة المفاتيح كمان</p>
+    <section class="keypad" id="keypad" aria-label="أزرار الآلة الحاسبة"></section>
+    <section class="history" id="history" aria-label="سجل العمليات" hidden>
+      <div class="history-head"><span class="history-title">آخر العمليات</span><div class="history-actions"><button class="history-action" id="clearHistory">مسح السجل</button><button class="history-action" id="closeHistory" aria-label="إغلاق السجل">إغلاق ✕</button></div></div>
+      <ul class="history-list" id="historyList"></ul>
+    </section>
+    <p class="footnote">استخدم الأزرار أو لوحة المفاتيح</p>
   </main>
   <script>
-    const display=document.querySelector('#display'), previous=document.querySelector('#previous');
-    let current='0', stored=null, operator=null, fresh=false;
-    const show=()=>display.textContent=current;
-    function digit(d){if(fresh){current=d;fresh=false}else if(current==='0')current=d;else if(current.length<14)current+=d;show()}
-    function decimal(){if(fresh){current='0.';fresh=false}else if(!current.includes('.'))current+='.';show()}
-    function calculate(){if(operator===null||stored===null)return;const a=stored,b=Number(current);let n=operator==='+'?a+b:operator==='−'?a-b:operator==='×'?a*b:b===0?NaN:a/b;current=Number.isFinite(n)?String(Number(n.toPrecision(11))):'خطأ';previous.textContent='';stored=null;operator=null;fresh=true;show()}
-    document.querySelector('.keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.digit!==undefined)digit(b.dataset.digit);else if(b.dataset.op){if(operator!==null&&!fresh)calculate();stored=Number(current);operator=b.dataset.op;previous.textContent=`${current} ${operator}`;fresh=true}else switch(b.dataset.action){case'clear':current='0';stored=null;operator=null;fresh=false;previous.textContent='';show();break;case'decimal':decimal();break;case'sign':if(current!=='0'&&current!=='خطأ')current=current.startsWith('-')?current.slice(1):'-'+current;show();break;case'percent':current=String(Number(current)/100);show();break;case'equals':calculate();break}});
-    document.addEventListener('keydown',e=>{if(/^[0-9]$/.test(e.key))digit(e.key);else if(e.key==='.')decimal();else if(e.key==='Enter'||e.key==='=')calculate();else if(e.key==='Escape'){current='0';stored=null;operator=null;previous.textContent='';show()}else if(e.key==='Backspace'){current=current.length>1?current.slice(0,-1):'0';show()}else if(['+','-','*','/'].includes(e.key)){const map={'+':'+','-':'−','*':'×','/':'÷'};document.querySelector(`[data-op="${map[e.key]}"]`).click()}});
-    let installPrompt;const installButton=document.querySelector('#install');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installButton.hidden=false});installButton.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.hidden=true});window.addEventListener('appinstalled',()=>installButton.hidden=true);
-    if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+    const $=s=>document.querySelector(s), keypad=$('#keypad'), exprEl=$('#expression'), resultEl=$('#result'), messageEl=$('#message'), historyEl=$('#history'), historyList=$('#historyList');
+    let expr='', answer='0', justEvaluated=false, angleMode='DEG', scientific=false, history=readJSON('calc-history',[]);
+    const basicKeys=[
+      ['AC','clear','function'],['⌫','back','function'],['%','insert:%','function'],['÷','insert:÷','operator'],
+      ['7','insert:7',''],['8','insert:8',''],['9','insert:9',''],['×','insert:×','operator'],
+      ['4','insert:4',''],['5','insert:5',''],['6','insert:6',''],['−','insert:−','operator'],
+      ['1','insert:1',''],['2','insert:2',''],['3','insert:3',''],['+','insert:+','operator'],
+      ['±','sign','function'],['0','insert:0',''],['.','insert:.',''],['=','equals','equals']
+    ];
+    const scienceKeys=[
+      ['sin','insert:sin(','science'],['cos','insert:cos(','science'],['tan','insert:tan(','science'],['xʸ','insert:^','science'],
+      ['ln','insert:ln(','science'],['log','insert:log(','science'],['√','insert:sqrt(','science'],['( )','paren','science'],
+      ['π','insert:π','science'],['e','insert:e','science'],['x!','insert:!','science'],['÷','insert:÷','operator'],
+      ['7','insert:7',''],['8','insert:8',''],['9','insert:9',''],['×','insert:×','operator'],
+      ['4','insert:4',''],['5','insert:5',''],['6','insert:6',''],['−','insert:−','operator'],
+      ['1','insert:1',''],['2','insert:2',''],['3','insert:3',''],['+','insert:+','operator'],
+      ['AC','clear','function'],['0','insert:0',''],['.','insert:.',''],['=','equals','equals']
+    ];
+    function readJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
+    function paint(){exprEl.textContent=expr;resultEl.textContent=answer;$('#angleToggle').textContent=angleMode;$('#angleToggle').hidden=!scientific;$('#basicTab').setAttribute('aria-selected',String(!scientific));$('#scientificTab').setAttribute('aria-selected',String(scientific));keypad.innerHTML=(scientific?scienceKeys:basicKeys).map(([label,action,kind])=>`<button class="key ${kind}" data-action="${action}" aria-label="${label}">${label}</button>`).join('')}
+    function append(value){if(justEvaluated&&!/[+−×÷^%!]/.test(value)&&!value.endsWith('('))expr='';justEvaluated=false;if(value==='.'&&(expr.split(/[+−×÷^()%]/).pop()||'').includes('.'))return;expr+=value;answer='';messageEl.textContent='';paint()}
+    function clear(){expr='';answer='0';justEvaluated=false;messageEl.textContent='';paint()}
+    function backspace(){expr=expr.slice(0,-1);answer='';justEvaluated=false;paint()}
+    function toggleSign(){if(!expr){expr='−';answer='';paint();return}let m=expr.match(/(\d+(?:\.\d*)?|π|e|\))$/);if(m){const start=m.index;expr=expr.slice(0,start)+'−('+m[0]+')'}else expr+='−';justEvaluated=false;answer='';paint()}
+    function paren(){const opens=(expr.match(/\(/g)||[]).length, closes=(expr.match(/\)/g)||[]).length;append(opens>closes?')':'(')}
+    class Parser{
+      constructor(s){this.s=s.replaceAll('×','*').replaceAll('÷','/').replaceAll('−','-').replaceAll('π','pi');this.i=0}
+      ws(){while(/\s/.test(this.s[this.i]||' '))this.i++}
+      eat(c){this.ws();if(this.s[this.i]===c){this.i++;return true}return false}
+      parse(){const n=this.add();this.ws();if(this.i<this.s.length)throw Error('صيغة غير صحيحة');return n}
+      add(){let n=this.mul();for(;;){if(this.eat('+'))n+=this.mul();else if(this.eat('-'))n-=this.mul();else return n}}
+      mul(){let n=this.unary();for(;;){if(this.eat('*'))n*=this.unary();else if(this.eat('/')){const d=this.unary();if(d===0)throw Error('لا يمكن القسمة على صفر');n/=d}else if(this.startsPrimary())n*=this.unary();else return n}}
+      startsPrimary(){this.ws();return /[\d.(a-z]|pi|π|e/i.test(this.s.slice(this.i,this.i+2))&&this.s[this.i]!==')'}
+      unary(){if(this.eat('+'))return this.unary();if(this.eat('-'))return -this.unary();return this.power()}
+      power(){let n=this.postfix();if(this.eat('^'))n=Math.pow(n,this.unary());return n}
+      postfix(){let n=this.primary();for(;;){if(this.eat('%'))n/=100;else if(this.eat('!')){if(n<0||n>170||!Number.isInteger(n))throw Error('المضروب للأعداد الصحيحة من 0 إلى 170');let f=1;for(let k=2;k<=n;k++)f*=k;n=f}else return n}}
+      primary(){this.ws();if(this.eat('(')){const n=this.add();if(!this.eat(')'))throw Error('ناقص قوس إغلاق');return n}const rem=this.s.slice(this.i);const fn=rem.match(/^(sin|cos|tan|ln|log|sqrt|abs|exp)\(/i);if(fn){this.i+=fn[0].length;const x=this.add();if(!this.eat(')'))throw Error('ناقص قوس إغلاق');const a=angleMode==='DEG'?x*Math.PI/180:x;switch(fn[1].toLowerCase()){case'sin':return Math.sin(a);case'cos':return Math.cos(a);case'tan':return Math.tan(a);case'ln':return Math.log(x);case'log':return Math.log10(x);case'sqrt':return Math.sqrt(x);case'abs':return Math.abs(x);case'exp':return Math.exp(x)}}
+        const c=rem.match(/^(pi|e)\b/i);if(c){this.i+=c[0].length;return c[1].toLowerCase()==='pi'?Math.PI:Math.E}const num=rem.match(/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i);if(num){this.i+=num[0].length;return Number(num[0])}throw Error('أدخل رقمًا أو عملية صحيحة')}
+    }
+    function format(n){if(!Number.isFinite(n))throw Error('الناتج خارج النطاق');if(Math.abs(n)<1e-12)n=0;return Number(n.toPrecision(12)).toLocaleString('en-US',{useGrouping:false,maximumSignificantDigits:12})}
+    function evaluate(){if(!expr.trim())return;try{const value=new Parser(expr).parse(), formatted=format(value);answer=formatted;messageEl.textContent='';history.unshift({expr,result:formatted});history=history.slice(0,40);localStorage.setItem('calc-history',JSON.stringify(history));justEvaluated=true;renderHistory()}catch(e){answer='خطأ';messageEl.textContent=e.message||'تحقق من العملية';justEvaluated=false}paint()}
+    function renderHistory(){historyList.innerHTML=history.length?history.map((item,i)=>`<li class="history-item" data-index="${i}"><div class="history-expression">${escapeHTML(item.expr)}</div><div class="history-result">= ${escapeHTML(item.result)}</div></li>`).join(''):'<li class="history-empty">لا توجد عمليات محفوظة بعد</li>'}
+    function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    keypad.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.action;if(a==='clear')clear();else if(a==='back')backspace();else if(a==='sign')toggleSign();else if(a==='paren')paren();else if(a==='equals')evaluate();else if(a.startsWith('insert:'))append(a.slice(7))});
+    $('#basicTab').addEventListener('click',()=>{scientific=false;paint()});$('#scientificTab').addEventListener('click',()=>{scientific=true;paint()});$('#angleToggle').addEventListener('click',()=>{angleMode=angleMode==='DEG'?'RAD':'DEG';paint()});
+    $('#historyToggle').addEventListener('click',()=>{historyEl.hidden=!historyEl.hidden;renderHistory()});$('#closeHistory').addEventListener('click',()=>historyEl.hidden=true);$('#clearHistory').addEventListener('click',()=>{history=[];localStorage.setItem('calc-history','[]');renderHistory()});historyList.addEventListener('click',e=>{const li=e.target.closest('[data-index]');if(!li)return;const item=history[Number(li.dataset.index)];expr=item.expr;answer=item.result;justEvaluated=true;historyEl.hidden=true;paint()});
+    const root=document.documentElement;root.dataset.theme=localStorage.getItem('calc-theme')||'dark';$('#themeToggle').textContent=root.dataset.theme==='dark'?'☼':'☾';$('#themeToggle').addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';localStorage.setItem('calc-theme',root.dataset.theme);$('#themeToggle').textContent=root.dataset.theme==='dark'?'☼':'☾';document.querySelector('meta[name="theme-color"]').content=root.dataset.theme==='dark'?'#111722':'#edf1f4'});
+    document.addEventListener('keydown',e=>{if(/^[0-9]$/.test(e.key)||e.key==='.')append(e.key);else if(e.key==='Enter'||e.key==='=')evaluate();else if(e.key==='Backspace')backspace();else if(e.key==='Escape')clear();else if(['+','-','*','/','^','(',')','%'].includes(e.key))append(({ '-':'−','*':'×','/':'÷'}[e.key]||e.key));else if(e.key.toLowerCase()==='p')append('π')});
+    let installPrompt;const installButton=$('#install');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installButton.hidden=false});installButton.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.hidden=true});window.addEventListener('appinstalled',()=>installButton.hidden=true);
+    renderHistory();paint();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
   </script>
 </body>
 </html>
