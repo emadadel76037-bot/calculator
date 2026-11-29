@@ -1,0 +1,15 @@
+{
+  "name": "حاسبتي — آلة حاسبة",
+  "short_name": "حاسبتي",
+  "description": "آلة حاسبة بسيطة وسريعة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101522",
+  "theme_color": "#101522",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
