@@ -54,7 +54,7 @@
   </main>
   <script>
     const $=s=>document.querySelector(s), keypad=$('#keypad'), exprEl=$('#expression'), resultEl=$('#result'), messageEl=$('#message'), historyEl=$('#history'), historyList=$('#historyList');
-    let expr='', answer='0', justEvaluated=false, angleMode='DEG', scientific=false, history=readJSON('calc-history',[]);
+    let expr='', answer='0', justEvaluated=false, angleMode='DEG', scientific=false, pendingUpdate=false, history=readJSON('calc-history',[]);
     const basicKeys=[
       ['AC','clear','function'],['⌫','back','function'],['%','insert:%','function'],['÷','insert:÷','operator'],
       ['7','insert:7',''],['8','insert:8',''],['9','insert:9',''],['×','insert:×','operator'],
@@ -73,14 +73,14 @@
     ];
     function readJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
     function paint(){exprEl.textContent=expr;resultEl.textContent=answer;$('#angleToggle').textContent=angleMode;$('#angleToggle').hidden=!scientific;$('#basicTab').setAttribute('aria-selected',String(!scientific));$('#scientificTab').setAttribute('aria-selected',String(scientific));keypad.innerHTML=(scientific?scienceKeys:basicKeys).map(([label,action,kind])=>`<button class="key ${kind}" data-action="${action}" aria-label="${label}">${label}</button>`).join('')}
-    function append(value){if(justEvaluated&&!/[+−×÷^%!]/.test(value)&&!value.endsWith('('))expr='';justEvaluated=false;if(value==='.'&&(expr.split(/[+−×÷^()%]/).pop()||'').includes('.'))return;expr+=value;answer='';messageEl.textContent='';paint()}
-    function clear(){expr='';answer='0';justEvaluated=false;messageEl.textContent='';paint()}
-    function backspace(){expr=expr.slice(0,-1);answer='';justEvaluated=false;paint()}
-    function toggleSign(){if(!expr){expr='−';answer='';paint();return}let m=expr.match(/(\d+(?:\.\d*)?|π|e|\))$/);if(m){const start=m.index;expr=expr.slice(0,start)+'−('+m[0]+')'}else expr+='−';justEvaluated=false;answer='';paint()}
+    function append(value){if(justEvaluated&&!/[+−×÷^%!]/.test(value)&&!value.endsWith('('))expr='';justEvaluated=false;if(value==='.'&&(expr.split(/[+−×÷^()%]/).pop()||'').includes('.'))return;expr+=value;messageEl.textContent='';preview();paint()}
+    function clear(){expr='';answer='0';justEvaluated=false;messageEl.textContent='';preview();paint();maybeReload()}
+    function backspace(){expr=expr.slice(0,-1);justEvaluated=false;preview();paint();maybeReload()}
+    function toggleSign(){if(!expr){expr='−';justEvaluated=false;preview();paint();return}let m=expr.match(/(\d+(?:\.\d*)?|π|e|\))$/);if(m){const start=m.index;expr=expr.slice(0,start)+'−('+m[0]+')'}else expr+='−';justEvaluated=false;preview();paint()}
     function paren(){const opens=(expr.match(/\(/g)||[]).length, closes=(expr.match(/\)/g)||[]).length;append(opens>closes?')':'(')}
     class Parser{
       constructor(s){this.s=s.replaceAll('×','*').replaceAll('÷','/').replaceAll('−','-').replaceAll('π','pi');this.i=0}
-      ws(){while(/\s/.test(this.s[this.i]||' '))this.i++}
+      ws(){while(this.i<this.s.length&&/\s/.test(this.s[this.i]))this.i++}
       eat(c){this.ws();if(this.s[this.i]===c){this.i++;return true}return false}
       parse(){const n=this.add();this.ws();if(this.i<this.s.length)throw Error('صيغة غير صحيحة');return n}
       add(){let n=this.mul();for(;;){if(this.eat('+'))n+=this.mul();else if(this.eat('-'))n-=this.mul();else return n}}
@@ -93,16 +93,18 @@
         const c=rem.match(/^(pi|e)\b/i);if(c){this.i+=c[0].length;return c[1].toLowerCase()==='pi'?Math.PI:Math.E}const num=rem.match(/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i);if(num){this.i+=num[0].length;return Number(num[0])}throw Error('أدخل رقمًا أو عملية صحيحة')}
     }
     function format(n){if(!Number.isFinite(n))throw Error('الناتج خارج النطاق');if(Math.abs(n)<1e-12)n=0;return Number(n.toPrecision(12)).toLocaleString('en-US',{useGrouping:false,maximumSignificantDigits:12})}
-    function evaluate(){if(!expr.trim())return;try{const value=new Parser(expr).parse(), formatted=format(value);answer=formatted;messageEl.textContent='';history.unshift({expr,result:formatted});history=history.slice(0,40);localStorage.setItem('calc-history',JSON.stringify(history));justEvaluated=true;renderHistory()}catch(e){answer='خطأ';messageEl.textContent=e.message||'تحقق من العملية';justEvaluated=false}paint()}
+    function preview(){if(!expr.trim()){answer='0';return}try{answer=format(new Parser(expr).parse())}catch{answer=''} }
+    function maybeReload(){if(pendingUpdate&&!expr.trim())location.reload()}
+    function evaluate(){if(!expr.trim())return;try{const value=new Parser(expr).parse(), formatted=format(value);answer=formatted;messageEl.textContent='';history.unshift({expr,result:formatted});history=history.slice(0,40);try{localStorage.setItem('calc-history',JSON.stringify(history))}catch{}justEvaluated=true;renderHistory()}catch(e){answer='خطأ';messageEl.textContent=e.message||'تحقق من العملية';justEvaluated=false}paint();if(pendingUpdate&&justEvaluated)setTimeout(()=>location.reload(),250)}
     function renderHistory(){historyList.innerHTML=history.length?history.map((item,i)=>`<li class="history-item" data-index="${i}"><div class="history-expression">${escapeHTML(item.expr)}</div><div class="history-result">= ${escapeHTML(item.result)}</div></li>`).join(''):'<li class="history-empty">لا توجد عمليات محفوظة بعد</li>'}
     function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
     keypad.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.action;if(a==='clear')clear();else if(a==='back')backspace();else if(a==='sign')toggleSign();else if(a==='paren')paren();else if(a==='equals')evaluate();else if(a.startsWith('insert:'))append(a.slice(7))});
-    $('#basicTab').addEventListener('click',()=>{scientific=false;paint()});$('#scientificTab').addEventListener('click',()=>{scientific=true;paint()});$('#angleToggle').addEventListener('click',()=>{angleMode=angleMode==='DEG'?'RAD':'DEG';paint()});
+    $('#basicTab').addEventListener('click',()=>{scientific=false;paint()});$('#scientificTab').addEventListener('click',()=>{scientific=true;paint()});$('#angleToggle').addEventListener('click',()=>{angleMode=angleMode==='DEG'?'RAD':'DEG';preview();paint()});
     $('#historyToggle').addEventListener('click',()=>{historyEl.hidden=!historyEl.hidden;renderHistory()});$('#closeHistory').addEventListener('click',()=>historyEl.hidden=true);$('#clearHistory').addEventListener('click',()=>{history=[];localStorage.setItem('calc-history','[]');renderHistory()});historyList.addEventListener('click',e=>{const li=e.target.closest('[data-index]');if(!li)return;const item=history[Number(li.dataset.index)];expr=item.expr;answer=item.result;justEvaluated=true;historyEl.hidden=true;paint()});
     const root=document.documentElement;root.dataset.theme=localStorage.getItem('calc-theme')||'dark';$('#themeToggle').textContent=root.dataset.theme==='dark'?'☼':'☾';$('#themeToggle').addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';localStorage.setItem('calc-theme',root.dataset.theme);$('#themeToggle').textContent=root.dataset.theme==='dark'?'☼':'☾';document.querySelector('meta[name="theme-color"]').content=root.dataset.theme==='dark'?'#111722':'#edf1f4'});
     document.addEventListener('keydown',e=>{if(/^[0-9]$/.test(e.key)||e.key==='.')append(e.key);else if(e.key==='Enter'||e.key==='=')evaluate();else if(e.key==='Backspace')backspace();else if(e.key==='Escape')clear();else if(['+','-','*','/','^','(',')','%'].includes(e.key))append(({ '-':'−','*':'×','/':'÷'}[e.key]||e.key));else if(e.key.toLowerCase()==='p')append('π')});
     let installPrompt;const installButton=$('#install');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installButton.hidden=false});installButton.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.hidden=true});window.addEventListener('appinstalled',()=>installButton.hidden=true);
-    renderHistory();paint();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+    renderHistory();preview();paint();if('serviceWorker'in navigator){navigator.serviceWorker.addEventListener('controllerchange',()=>{if(expr.trim()&&!justEvaluated){pendingUpdate=true;messageEl.textContent='تحديث جاهز؛ هيُطبّق بعد ما تساوي'}else location.reload()});window.addEventListener('load',async()=>{try{const registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});registration.update();setInterval(()=>registration.update(),5*60*1000)}catch{}})}
   </script>
 </body>
 </html>
